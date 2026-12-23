@@ -1,3 +1,21 @@
+---
+type: Index
+title: Depinus Technical Knowledge Index
+description: Navigation to the Depinus architecture and component knowledge documents.
+tags:
+  - depinus
+  - documentation
+  - index
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: okf-v0.2-spec
+    resource: https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md
+    title: Open Knowledge Format specification version 0.2
+---
+
 # Depinus — Technical Knowledge Index
 
 This index maps the Depinus architecture and implementation notes. Use it to
@@ -37,6 +55,13 @@ The detailed WebSocket contract is maintained separately in
 manual packaging instructions are in [`HowToBuild.md`](../HowToBuild.md).
 
 ## Using and maintaining this knowledge base
+
+The concept documents use the
+[OKF v0.2 specification](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md).
+Each has the required `type` field, descriptive `title` and `description`,
+and applicable tags, provenance, and lifecycle metadata. The Copilot skill
+uses its own skill-specific frontmatter because it is agent configuration,
+not an OKF concept document.
 
 For a feature change, first read this index and then the documents relevant to
 the affected components. Use those documents to narrow code exploration; verify

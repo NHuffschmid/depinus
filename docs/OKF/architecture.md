@@ -1,3 +1,27 @@
+---
+type: System Architecture
+title: Depinus Architecture and Runtime
+description: Describes component boundaries, startup flow, configuration, ports, and cross-component interfaces.
+tags:
+  - depinus
+  - architecture
+  - runtime
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: electron-main
+    resource: ../../main.js
+    title: Electron main process
+  - id: configuration
+    resource: ../../depinus.conf
+    title: Default application configuration
+  - id: root-package
+    resource: ../../package.json
+    title: Root build and package scripts
+---
+
 # Architecture and Runtime
 
 ## Component boundaries

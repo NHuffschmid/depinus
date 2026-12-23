@@ -1,3 +1,31 @@
+---
+type: Software Component
+title: Depinus Python Piano Daemon
+description: Describes MIDI handling, playback, recording, WebSocket commands, RPC, and configuration.
+tags:
+  - depinus
+  - python
+  - midi
+  - piano-daemon
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: daemon-entry
+    resource: ../../python/depinus/piano_daemon.py
+    title: Piano Daemon orchestration
+  - id: websocket-server
+    resource: ../../python/depinus/websocket_server.py
+    title: Piano Daemon WebSocket server
+  - id: player
+    resource: ../../python/depinus/piano_player.py
+    title: MIDI playback
+  - id: recorder
+    resource: ../../python/depinus/piano_recorder.py
+    title: MIDI recording
+---
+
 # Python Piano Daemon
 
 ## Modules and responsibilities

@@ -1,3 +1,27 @@
+---
+type: Software Component
+title: Depinus Backend
+description: Describes the REST API, archive persistence, and communication with the Piano Daemon.
+tags:
+  - depinus
+  - backend
+  - rest-api
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: backend-entry
+    resource: ../../www/server/app.js
+    title: Backend application entry point
+  - id: api-contract
+    resource: ../../www/server/api/swagger/swagger.yaml
+    title: REST API specification
+  - id: database-helper
+    resource: ../../www/server/api/controllers/helpers/db.js
+    title: SQLite access helpers
+---
+
 # Backend
 
 ## Structure

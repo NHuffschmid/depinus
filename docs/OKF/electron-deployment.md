@@ -1,3 +1,30 @@
+---
+type: Deployment Guide
+title: Depinus Electron and Deployment
+description: Describes Electron startup, packaging targets, release workflow, runtime files, and logs.
+tags:
+  - depinus
+  - electron
+  - deployment
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: electron-main
+    resource: ../../main.js
+    title: Electron main process
+  - id: package-scripts
+    resource: ../../package.json
+    title: Build and packaging scripts
+  - id: release-builder
+    resource: ../../scripts/build_release_package.js
+    title: Complete local release workflow
+  - id: build-guide
+    resource: ../../HowToBuild.md
+    title: Build prerequisites and instructions
+---
+
 # Electron and Deployment
 
 ## Electron main process

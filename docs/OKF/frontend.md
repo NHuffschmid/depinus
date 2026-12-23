@@ -1,3 +1,27 @@
+---
+type: Software Component
+title: Depinus Frontend
+description: Describes the React interface, routes, runtime connections, and client build and tests.
+tags:
+  - depinus
+  - frontend
+  - react
+generated:
+  by: copilot-sdk/gpt-6-luna
+  at: "2026-12-23T21:22:27Z"
+status: stable
+sources:
+  - id: app-entry
+    resource: ../../www/client/src/App.tsx
+    title: Frontend application and routes
+  - id: websocket-hook
+    resource: ../../www/client/src/custom-hooks/useDepinusWebsocket.ts
+    title: Frontend Piano Daemon WebSocket client
+  - id: client-package
+    resource: ../../www/client/package.json
+    title: Frontend dependencies and scripts
+---
+
 # Frontend
 
 ## Technology and entry points
