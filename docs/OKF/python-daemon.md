@@ -1,0 +1,48 @@
+# Python Piano Daemon
+
+## Modules and responsibilities
+
+The Python service is in [`python/depinus`](../../python/depinus). Its entry
+point, [`piano_daemon.py`](../../python/depinus/piano_daemon.py), assembles the
+runtime components:
+
+| Module | Responsibility |
+| --- | --- |
+| `piano_daemon.py` | Control logic, settings, WebSocket RPC, and orchestration |
+| `websocket_server.py` | WebSocket server, JSON messages, commands, and RPC |
+| `piano_player.py` | MIDI playback, pause, stop, seeking, and playback adjustments |
+| `piano_recorder.py` | MIDI input, live display, and recording |
+| `midi_interface_observer.py` | Detection of available MIDI inputs and outputs |
+| `composition.py` | Data object for title, composer, duration, and MIDI data |
+| `config_utils.py` | Reading and persisting `depinus.conf` |
+| `midi/calculate_duration.py` | MIDI duration calculation helper |
+
+## Runtime behavior
+
+1. The daemon reads settings and ports from `depinus.conf`.
+2. It starts a WebSocket server and periodically polls for MIDI ports.
+3. `mido` manages the MIDI input and output connections. Playback and recording
+   tasks are asynchronous.
+4. WebSocket commands control transport, tempo, dynamics, transposition, MIDI
+   port selection, seeking, and playlist state.
+5. MIDI notes, playback status, and recording events are sent to connected
+   frontends.
+6. When recording ends, the daemon uploads the MIDI data through the backend
+   REST API and makes the saved composition available to clients.
+
+The daemon registers the RPC methods `PlayComposition`,
+`CalculatePlayDuration`, and `GetCurrentMidiData`. Message types, fields, and
+examples are documented in
+[`WEBSOCKET_INTERFACE.md`](../../WEBSOCKET_INTERFACE.md).
+
+## Configuration and platform-specific behavior
+
+Tempo, dynamics, transposition, and selected MIDI ports are persisted to
+`depinus.conf`. On Linux, the recorder can optionally contact the USB reset
+daemon to work around MIDI/ALSA device issues during startup. The reset is
+skipped on Windows.
+
+Development and packaging require Python 3.11 or newer and the dependencies
+listed in [`HowToBuild.md`](../../HowToBuild.md). That guide specifies
+`websockets` 11.0.3 as a known compatibility requirement. PyInstaller packages
+`piano_daemon.py` as the executable used by Electron.
