@@ -8,8 +8,8 @@ tags:
   - index
 generated:
   by: copilot-sdk/gpt-6-luna
-  at: "2026-12-23T21:22:27Z"
-status: stable
+  at: "2026-12-24T11:05:07Z"
+status: draft
 sources:
   - id: okf-v0.2-spec
     resource: https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md
@@ -49,6 +49,7 @@ Electron starts the daemon, backend, and frontend HTTP server.
 | [Backend](OKF/backend.md) | Express routes, controllers, database access, and backend-to-daemon calls |
 | [Python Piano Daemon](OKF/python-daemon.md) | MIDI input/output, playback, recording, WebSocket commands, and RPC |
 | [Electron and deployment](OKF/electron-deployment.md) | Desktop/headless startup, packaging, release builds, and runtime files |
+| [Testing and debugging](OKF/testing-debugging.md) | Local setup, test commands, VS Code launch configurations, and diagnostics |
 
 The detailed WebSocket contract is maintained separately in
 [`WEBSOCKET_INTERFACE.md`](../WEBSOCKET_INTERFACE.md). Build prerequisites and

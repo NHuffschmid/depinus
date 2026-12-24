@@ -15,6 +15,7 @@ Use this skill when implementing or modifying Depinus features.
    - REST API and persistence: `docs/OKF/backend.md`
    - MIDI, playback, recording, and WebSocket RPC: `docs/OKF/python-daemon.md`
    - Process startup and packaging: `docs/OKF/electron-deployment.md`
+   - Local setup, test runners, and debugging: `docs/OKF/testing-debugging.md`
    - Cross-component boundaries and startup flow:
      `docs/OKF/architecture.md`
 3. Use the docs to identify likely files and contracts before searching the
