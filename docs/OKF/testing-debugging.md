@@ -33,9 +33,10 @@ sources:
 
 ## Prerequisites and setup
 
-Open the repository root as the VS Code workspace. The build guide lists
-Python 3.11 or newer and Node.js 22.18.0 or newer. Initialize the repository's
-submodules and install dependencies for the root tools, backend, and frontend:
+Follow [`HowToBuild.md`](../../HowToBuild.md) for system prerequisites and
+Python environment setup. For local development and testing, open the
+repository root as the VS Code workspace, then initialize submodules and
+install the JavaScript dependencies for the root tools, backend, and frontend:
 
 ```powershell
 git submodule update --init --recursive
@@ -43,19 +44,6 @@ npm install
 npm --prefix .\www\server install
 npm --prefix .\www\client install
 ```
-
-Create and activate the Python virtual environment from the repository root.
-The project build guide identifies `websockets` 11.0.3 as the compatible
-version:
-
-```powershell
-py -3.11 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install python-rtmidi mido "websockets==11.0.3" requests pyinstaller
-```
-
-Install any additional platform dependencies listed in
-[`HowToBuild.md`](../../HowToBuild.md), especially on Linux.
 
 The backend reads `depinus.conf` from
 `$env:DEPINUS_HOME\depinus.conf`. Set `DEPINUS_HOME` to the repository root
