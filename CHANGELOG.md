@@ -4,6 +4,7 @@
 
 ### Tech stuff
 - Relocated CircleOfFifths component to submodule
+- Added OKF documentation
 
 
 ## [0.9.7] - Haydn
