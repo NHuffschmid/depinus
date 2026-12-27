@@ -70,7 +70,8 @@ it cleans, builds, packages for the current platform, and creates the ZIP.
 [`Build Depinus release package`](../../.vscode/tasks.json) uses
 `scripts/build_agent.js` and can build locally or delegate to a configured
 remote build agent. See [`HowToBuild.md`](../../HowToBuild.md) for prerequisites
-and manual instructions.
+and manual instructions. Branch promotion, version tags, and GitHub Release
+publishing are documented in [`release-management.md`](./release-management.md).
 
 Configured package targets are Windows x64, Linux x64, and Linux arm64.
 Although `HowToBuild.md` lists macOS among general build environments,

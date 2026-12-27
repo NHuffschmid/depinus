@@ -49,6 +49,7 @@ Electron starts the daemon, backend, and frontend HTTP server.
 | [Backend](OKF/backend.md) | Express routes, controllers, database access, and backend-to-daemon calls |
 | [Python Piano Daemon](OKF/python-daemon.md) | MIDI input/output, playback, recording, WebSocket commands, and RPC |
 | [Electron and deployment](OKF/electron-deployment.md) | Desktop/headless startup, packaging, release builds, and runtime files |
+| [Release management](OKF/release-management.md) | Release branches, version and tag conventions, package publishing, and recent release history |
 | [Testing and debugging](OKF/testing-debugging.md) | Local setup, test commands, VS Code launch configurations, and diagnostics |
 
 The detailed WebSocket contract is maintained separately in
