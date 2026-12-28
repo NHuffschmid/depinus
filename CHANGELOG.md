@@ -1,6 +1,9 @@
 # CHANGELOG
 
-## [0.9.x] - John Cage
+## [0.9.x] - Czerny-RC1
+
+### Features
+- Added Negative Feedback
 
 ### Tech stuff
 - Relocated CircleOfFifths component to submodule
