@@ -8,6 +8,7 @@ import DynamicsController from "../components/DynamicsController";
 import TempoController from "../components/TempoController";
 import TranspositionController from "../components/TranspositionController";
 import KeyLabelToggle from "../components/KeyLabelToggle";
+import NegativeFeedbackSettings from "../components/NegativeFeedbackSettings";
 
 const Settings: React.FC = () => {
 	return (
@@ -25,6 +26,7 @@ const Settings: React.FC = () => {
 			<DynamicsController />
 			<TempoController />
 			<TranspositionController />
+			<NegativeFeedbackSettings />
 		</div>
 	);
 }

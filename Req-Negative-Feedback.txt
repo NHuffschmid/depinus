@@ -1,0 +1,68 @@
+Anforderungen für das neue Feature "Negative Feedback"
+------------------------------------------------------
+Idee:
+Implementiere bitte ein neues Feature mit dem Namen  "Negative Feedback".
+Es soll möglich sein bei einer geladenen MIDI Datei auf dem Keyboard zu spielen.
+Depinus soll dabei die gedrückten Tasten mit den MIDI Werten vergleichen und bei
+falsch gespielten Noten ein deutliches akustisches Feedback geben.
+Der Pianist soll durch dieses verstärkte negative Feedback dazu konditioniert
+beim nächsten Mal nicht denselben Fehler zu wiederholen.
+
+Settings:
+Auf der Settings Page soll es einen neuen Schalter geben, der das Feature aktiviert.
+Außerdem einen Regler, der die Lautstärke des Fehlertons einstellbar macht,
+von leise bis maximale Lautstärke.
+Beide Einstellungen werden dauerhaft gespeichert.
+
+Dashboard:
+Wenn das Feature enabled ist und eine MIDI Datei geladen ist, wird statt des runden
+roten Aufnahmebuttons eine rotes Ausrufezeichen dargestellt.
+Wenn diese Taste gedrückt wird, startet das Feature bis STOP gedrückt wird.
+Alle anderen Buttons bleiben solange disabled.
+Das gilt auch für Archiv, Playlist, Fortschrittsbalken und andere Fernbedienungen.
+Solange das Feature enabled ist und der Aufnahmebutton ersetzt wird, ist eine
+Aufnahme erst wieder nach dem Abschalten in den Settings möglich.
+Während das Feature läuft, wird angezeigt, ob Depinus gerade synchronisiert ist.
+Eine MIDI Datei wird wie bisher geladen (Play und dann Stop).
+
+Funktion:
+Das Feature soll bei beliebigen Spielgeschwindigkeiten funktionieren. 
+Depinus vergleicht die ersten erkannten MIDI-IN-Tastendrücke mit den MIDI Daten
+und versucht sich zu synchronisieren.
+Es wird nur ein Fehlerton ausgegeben, wenn eine gedrückte Taste erkannt wird, die
+in den MIDI Daten an dieser Stelle nicht vorkommt.
+Fehlende Noten führen nicht zu einem Fehlersignal.
+Das Fehlersignal soll möglichst dissonant klingen (siehe "Fehlersignal").
+Der Spieler kann sein Spiel unterbrechen oder die Geschwindigkeit varieren.
+Depinus wird sich dann immer neu synchronisieren.
+Im Zweifelfall soll kein Fehlersignal ertönen, dieses erfolgt nur bei sicher
+erkannten Fehlern.
+Der Fehlerton ertönt sofort beim Anschlag, aber nur bei sicherer Synchronisation.
+Passt ein Ton direkt nach einer längeren Pause nicht, bleibt Depinus still und
+synchronisiert sich neu.
+Es zählt nur das MIDI-IN Keyboard, nicht die Bildschirmtastatur.
+Die Oktave muss stimmen. Die eingestellte Transposition wird berücksichtigt.
+Sehr leise, nur gestreifte Tasten lösen keinen Fehler aus.
+
+Fehlersignal:
+Das Fehlersignal ist ein Tritonus, der vom verfehlten (richtigen) Ton abhängt,
+nicht vom gespielten Ton.
+Er besteht aus dem Ton 4 Halbtöne unter und dem Ton 2 Halbtöne über dem
+richtigen Ton.
+Beispiel: Richtig wäre E, gespielt wurde Es -> es ertönen C und Fis.
+Das Tonpaar erklingt in mehreren Oktaven gleichzeitig.
+Die Ausgabe erfolgt über den gewählten MIDI-Out.
+Vorschlag: Oktave des richtigen Tons sowie je eine Oktave darunter und darüber,
+soweit innerhalb der Klaviatur.
+Vorschlag: Werden an dieser Stelle mehrere Töne erwartet (z.B. Akkord), gilt als
+verfehlt der noch nicht gespielte Ton, der dem gespielten am nächsten liegt
+(bei gleichem Abstand der höhere).
+
+Am Instrument zu testen:
+- Der Fehlerton soll bei getretenem Haltepedal nicht nachklingen.
+- Er soll keine Töne abschneiden, die der Spieler gerade hält (solche Tasten
+  werden aus dem Fehlersignal weggelassen).
+- Vom Instrument über MIDI-IN zurückgesendete Fehlertöne werden ignoriert.
+
+
+

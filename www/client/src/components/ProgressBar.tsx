@@ -9,6 +9,7 @@ const ProgressBar: React.FC = () => {
     const [totalTime, setTotalTime] = useState(0);
     const [tempo, setTempo] = useState(1.0);
     const [isWaiting, setIsWaiting] = useState(false);
+    const [isFeedbackActive, setIsFeedbackActive] = useState(false);
     const tickInterval = useRef<NodeJS.Timeout | null>(null);
 
     // Wall-clock anchors: instead of counting +1 per tick we compute real elapsed time.
@@ -60,6 +61,9 @@ const ProgressBar: React.FC = () => {
                 if (message.isWaiting !== undefined) {
                     setIsWaiting(message.isWaiting);
                 }
+                if (message.isNegativeFeedbackActive !== undefined) {
+                    setIsFeedbackActive(message.isNegativeFeedbackActive);
+                }
             } else if (message.infoType === 'settings') {
                 if (message.tempo !== undefined) {
                     const newTempo: number = message.tempo;
@@ -108,6 +112,7 @@ const ProgressBar: React.FC = () => {
                         trackClassName="progressSlider-track"
                         defaultValue={0}
                         value={playTime}
+                        disabled={isFeedbackActive}
                         onChange={sliderChanged}
                         onAfterChange={afterSliderChanged}
                     />

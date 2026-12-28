@@ -94,6 +94,8 @@ Fields are sent partially – only changed fields are included, except on initia
 | `isWaiting` | `boolean` | Server is busy (e.g. seeking); all buttons should be disabled |
 | `wasCancelled` | `boolean` | Playback ended because it was stopped, not because it finished naturally |
 | `recordingSaved` | `boolean` | A recording was successfully saved; clients should refresh the archive |
+| `isNegativeFeedbackActive` | `boolean` | A Negative Feedback practice session is running; only STOP is allowed |
+| `isSynchronized` | `boolean` | The practice session knows the player's position and reports wrong keys. Sent on its own whenever it changes |
 | `composition` | `object` | Currently loaded composition (see below) |
 
 **`composition` object:**
@@ -116,6 +118,8 @@ Sent when a setting changes. Each change sends exactly one field.
 { "infoType": "settings", "tempo": 1.25 }
 { "infoType": "settings", "dynamics": 70 }
 { "infoType": "settings", "transposition": -2 }
+{ "infoType": "settings", "negativeFeedbackEnabled": true }
+{ "infoType": "settings", "negativeFeedbackVolume": 90 }
 ```
 
 | Field | Type | Range | Description |
@@ -123,8 +127,10 @@ Sent when a setting changes. Each change sends exactly one field.
 | `tempo` | `number` | > 0 | Playback speed factor (1.0 = normal) |
 | `dynamics` | `number` | 0–127 | Volume level |
 | `transposition` | `number` | –12 … +12 | Semitone offset |
+| `negativeFeedbackEnabled` | `boolean` | – | Negative Feedback practice mode is offered |
+| `negativeFeedbackVolume` | `number` | 10–100 | Error tone volume in percent |
 
-On initial connect all three fields are sent together in one message.
+On initial connect all fields are sent together in one message.
 
 ---
 
@@ -221,7 +227,7 @@ Response to a client RPC call.
 
 When a client connects, the server sends three messages in order:
 
-1. `infoType: "settings"` – current tempo, dynamics, transposition
+1. `infoType: "settings"` – current tempo, dynamics, transposition, Negative Feedback settings
 2. `infoType: "playState"` – full transport state including composition (if any)
 3. `infoType: "midiPorts"` – available and selected MIDI ports
 
@@ -263,6 +269,13 @@ When a client connects, the server sends three messages in order:
 | `playlist` | `object` | Update or request playlist state (see below) |
 | `shutdown` | – | Shut down the piano daemon |
 | `play_startup_jingle` | – | Play the startup jingle |
+| `negativeFeedbackEnabled` | `boolean` | Enable or disable Negative Feedback (disabling ends a session) |
+| `negativeFeedbackVolume` | `number` | Set the error tone volume in percent |
+| `negativeFeedback` | – | Start practicing the loaded composition; ended by `stop` |
+
+While a Negative Feedback session is running, `play`, `pause`, `record`,
+`gotoPlayTime`, `play_startup_jingle` and the `PlayComposition` RPC are
+rejected.
 
 **`playlist` value:**
 

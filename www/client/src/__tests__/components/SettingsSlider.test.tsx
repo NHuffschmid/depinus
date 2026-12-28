@@ -53,6 +53,7 @@ describe('SettingsSlider', () => {
                 sendPlaylistCommand: vi.fn(),
                 sendGotoPlayTimeCommand: vi.fn(),
                 sendRpcCall: vi.fn(),
+                sendNegativeFeedbackCommand: vi.fn(),
             };
         });
 
