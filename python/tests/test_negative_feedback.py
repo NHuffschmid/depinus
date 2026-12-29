@@ -1,11 +1,16 @@
 import asyncio
+import configparser
 import io
 import unittest
+
+from unittest.mock import AsyncMock, Mock, patch
 
 import mido
 
 from depinus import negative_feedback
 from depinus.negative_feedback import NegativeFeedback, error_tone_pitches
+from depinus.piano_daemon import PianoDaemon
+from depinus.websocket_server import ControlCommand
 
 E4 = 64
 C4_AND_F_SHARP_4 = {60, 66}
@@ -94,6 +99,57 @@ class NegativeFeedbackTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue({62, 68} <= self.sounding())
         self.feedback.stop()
+
+
+class NegativeFeedbackDaemonTest(unittest.IsolatedAsyncioTestCase):
+
+    def setUp(self):
+        # keep the tests independent of the local depinus.conf
+        for name in ('read_config', 'persist_config_setting'):
+            patcher = patch('depinus.piano_daemon.' + name, return_value=configparser.ConfigParser())
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        self.daemon = PianoDaemon()
+        self.daemon._websocket_server = Mock(send_info_message=AsyncMock())
+        self.daemon._piano_player = Mock(set_midi_out_port=AsyncMock())
+        self.daemon._piano_recorder = Mock(set_midi_in_port=AsyncMock())
+        self.daemon._midi_out_ports_selected = 'Piano'
+        self.daemon._midi_in_ports_selected = 'Piano'
+
+    async def command(self, name, value):
+        command = ControlCommand(name)
+        command.value = value
+        await self.daemon._on_control_command(command)
+
+    async def test_port_changes_end_the_session_before_the_port_is_switched(self):
+        player = self.daemon._piano_player
+        recorder = self.daemon._piano_recorder
+        for name, switch in (('selectedMidiOutPort', player.set_midi_out_port),
+                             ('selectedMidiInPort', recorder.set_midi_in_port)):
+            session = self.daemon._negative_feedback = Mock()
+            session.stop.side_effect = lambda: switch.assert_not_awaited()
+
+            await self.command(name, 'Other')
+
+            session.stop.assert_called_once()
+            switch.assert_awaited_once_with('Other')
+            self.assertIsNone(self.daemon._negative_feedback)
+
+    async def test_hotplug_ends_the_session_only_if_a_selected_port_changes(self):
+        session = self.daemon._negative_feedback = Mock()
+
+        await self.daemon._on_midi_interfaces_changed({'inputs': ['Piano'], 'outputs': ['Synth', 'Piano']})
+        session.stop.assert_not_called()
+
+        await self.daemon._on_midi_interfaces_changed({'inputs': ['Piano'], 'outputs': ['Synth']})
+        session.stop.assert_called_once()
+
+    async def test_limits_the_volume_to_the_supported_range(self):
+        for value, expected in ((0, 10), (55, 55), (200, 100)):
+            await self.command('negativeFeedbackVolume', value)
+
+            self.assertEqual(self.daemon._negative_feedback_volume, expected)
 
 
 if __name__ == '__main__':

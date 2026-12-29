@@ -270,12 +270,13 @@ When a client connects, the server sends three messages in order:
 | `shutdown` | – | Shut down the piano daemon |
 | `play_startup_jingle` | – | Play the startup jingle |
 | `negativeFeedbackEnabled` | `boolean` | Enable or disable Negative Feedback (disabling ends a session) |
-| `negativeFeedbackVolume` | `number` | Set the error tone volume in percent |
+| `negativeFeedbackVolume` | `number` | Set the error tone volume in percent (limited to 10–100) |
 | `negativeFeedback` | – | Start practicing the loaded composition; ended by `stop` |
 
 While a Negative Feedback session is running, `play`, `pause`, `record`,
 `gotoPlayTime`, `play_startup_jingle` and the `PlayComposition` RPC are
-rejected.
+rejected. Changing a selected MIDI port, by command or hotplug, ends the
+session.
 
 **`playlist` value:**
 

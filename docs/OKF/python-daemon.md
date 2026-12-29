@@ -68,8 +68,9 @@ examples are documented in
 ## Negative Feedback practice mode
 
 When enabled, the loaded composition can be practiced on the MIDI-IN keyboard
-at any speed; on-screen keys are not evaluated. STOP ends the session, and
-transport commands and playback requests are rejected meanwhile.
+at any speed; on-screen keys are not evaluated. STOP ends the session, as does
+changing a selected MIDI port, and transport commands and playback requests are
+rejected meanwhile.
 
 [`score_follower.py`](../../python/depinus/score_follower.py) keeps several
 position hypotheses and only judges a key while the position is well known.

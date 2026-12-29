@@ -14,7 +14,7 @@ from depinus.websocket_server import WebsocketServer
 from depinus.composition import Composition
 from depinus.piano_player import PianoPlayer
 from depinus.piano_recorder import PianoRecorder
-from depinus.negative_feedback import NegativeFeedback
+from depinus.negative_feedback import NegativeFeedback, clamp_volume
 from depinus.midi_interface_observer import MidiInterfaceObserver
 from depinus.config_utils import read_config, persist_config_setting
 from datetime import datetime
@@ -55,7 +55,7 @@ class PianoDaemon:
         self._negative_feedback = None  # active practice session
         self._negative_feedback_synchronized = False
         self._negative_feedback_enabled = settings.get('negative_feedback_enabled', 'False') == 'True'
-        self._negative_feedback_volume = int(settings.get('negative_feedback_volume', 90))
+        self._negative_feedback_volume = clamp_volume(settings.get('negative_feedback_volume', 90))
 
         self._midi_interface_observer = MidiInterfaceObserver()
         self._midi_interface_observer.register(self._on_midi_interfaces_changed)
@@ -271,6 +271,8 @@ class PianoDaemon:
             )
         elif (cmd.command == 'selectedMidiOutPort'):
             logger.info('selectedMidiOutPort command received: ' + cmd.value)
+            # the error tone has to be released on the port which plays it
+            await self._stop_negative_feedback()
             self._midi_out_ports_selected = cmd.value
             await self._piano_player.set_midi_out_port(cmd.value)
             persist_config_setting('Midi', 'midi_out_port', cmd.value)
@@ -286,6 +288,8 @@ class PianoDaemon:
             )
         elif (cmd.command == 'selectedMidiInPort'):
             logger.info('selectedMidiInPort command received: ' + cmd.value)
+            # keys held on the previous device would never be released
+            await self._stop_negative_feedback()
             self._midi_in_ports_selected = cmd.value
             await self._piano_recorder.set_midi_in_port(cmd.value)
             persist_config_setting('Midi', 'midi_in_port', cmd.value)
@@ -416,8 +420,8 @@ class PianoDaemon:
             )
         elif (cmd.command == 'negativeFeedbackVolume'):
             logger.info('negativeFeedbackVolume command received: ' + str(cmd.value))
-            self._negative_feedback_volume = int(cmd.value)
-            persist_config_setting('Settings', 'negative_feedback_volume', str(int(cmd.value)))
+            self._negative_feedback_volume = clamp_volume(cmd.value)
+            persist_config_setting('Settings', 'negative_feedback_volume', str(self._negative_feedback_volume))
             await self._websocket_server.send_info_message(
                 {
                     'infoType': 'settings',
@@ -782,6 +786,7 @@ class PianoDaemon:
         inputs = midi_ports.get('inputs', [])
         self._midi_out_ports_available = outputs
         self._midi_in_ports_available = inputs
+        previous_ports = (self._midi_out_ports_selected, self._midi_in_ports_selected)
 
         midi_out_port_config = None
         config = read_config()
@@ -806,7 +811,7 @@ class PianoDaemon:
         else:
             self._midi_in_ports_selected = None
 
-        if not inputs:
+        if (self._midi_out_ports_selected, self._midi_in_ports_selected) != previous_ports:
             await self._stop_negative_feedback()
 
         await self._websocket_server.send_info_message(

@@ -12,6 +12,13 @@ ECHO_SECONDS = 0.2       # instruments may send the error tone back to MIDI IN
 ERROR_TONE_CHANNEL = 0
 LOWEST_KEY = 21          # A0
 HIGHEST_KEY = 108        # C8
+MIN_VOLUME = 10          # percent
+MAX_VOLUME = 100
+
+
+def clamp_volume(volume):
+    '''Limits an error tone volume to the supported range.'''
+    return max(MIN_VOLUME, min(MAX_VOLUME, int(volume)))
 
 
 def error_tone_pitches(expected, held=()):
