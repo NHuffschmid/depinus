@@ -55,6 +55,8 @@ Feedback), Appearance (colors, circle of fifths, key labels, language) and MIDI
 stay mounted and inactive ones are only hidden, so each control keeps its state
 and Piano Daemon connection. Label/control pairs use
 [`SettingsRow`](../../www/client/src/components/SettingsRow.tsx).
+[`SettingsSlider`](../../www/client/src/components/SettingsSlider.tsx) has a
+touch-sized black-key thumb with the value in its upper part.
 
 With Negative Feedback enabled (Settings page) and a composition loaded, the
 dashboard's record button becomes an alarm bell button which starts the
