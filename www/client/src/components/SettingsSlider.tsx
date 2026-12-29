@@ -46,10 +46,8 @@ const SettingsSlider: React.FC<SettingsSliderProps> = (props) => {
                 gridTemplateColumns: '4rem 1fr 4rem',
                 alignItems: 'center'
             }}>
-                <div />
-                <div>{props.title}:</div>
-                <div />
-                <div className='partiture'>{props.descriptionLeft}</div>
+                <div style={{ gridColumn: '1 / -1', textAlign: 'left' }}>{props.title}:</div>
+                <div className='partiture' style={{ textAlign: 'center' }}>{props.descriptionLeft}</div>
                 <div>
                     <ReactSlider
                         min={props.min}
@@ -70,7 +68,7 @@ const SettingsSlider: React.FC<SettingsSliderProps> = (props) => {
                         }}
                     />
                 </div>
-                <div className='partiture'>{props.descriptionRight}</div>
+                <div className='partiture' style={{ textAlign: 'center' }}>{props.descriptionRight}</div>
             </div>
         </React.Fragment>
     );

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
+import SettingsRow from './SettingsRow';
 import useDepinusWebSocket, { DepinusInfoMessage } from '../custom-hooks/useDepinusWebsocket';
 
 const MidiInPortSelector: React.FC = () => {
@@ -25,18 +26,17 @@ const MidiInPortSelector: React.FC = () => {
 	};
 
 	return (
-		<div>
-			{t('MIDI In')}:&nbsp;
+		<SettingsRow label={t('MIDI In')} htmlFor="midi-in-select">
 			<select
+				id="midi-in-select"
 				value={selectedPort}
 				onChange={handleChange}
-				style={{ minWidth: '10rem' }}
 			>
 				{availableMidiInPorts.map(opt => (
 					<option key={opt} value={opt}>{opt}</option>
 				))}
 			</select>
-		</div>
+		</SettingsRow>
 	);
 }
 

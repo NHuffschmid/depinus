@@ -136,6 +136,39 @@ html, body {
   border-radius: 100%;
 }
 
+.settingsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  text-align: left;
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 2rem;
+}
+
+.settingsRow label {
+  cursor: pointer;
+}
+
+.settingsRow-control {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.settingsRow select {
+  min-width: 10rem;
+  max-width: 100%;
+}
+
 .settingsSlider {
   height: 2rem;
 }

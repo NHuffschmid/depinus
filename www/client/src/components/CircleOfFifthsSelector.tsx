@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from "react-i18next";
 import { useCookies } from 'react-cookie';
+import SettingsRow from './SettingsRow';
 
 export type CircleOfFifthsMode = 'never' | 'idle' | 'always';
 
@@ -13,9 +14,9 @@ const CircleOfFifthsSelector: React.FC = () => {
 	};
 
 	return (
-		<div>
-			{t('Circle of fifths')}:&nbsp;
+		<SettingsRow label={t('Circle of fifths')} htmlFor="circle-of-fifths-select">
 			<select
+				id="circle-of-fifths-select"
 				value={(cookies.circleOfFifths as CircleOfFifthsMode) || 'idle'}
 				onChange={handleChange}
 			>
@@ -23,7 +24,7 @@ const CircleOfFifthsSelector: React.FC = () => {
 				<option value="idle">{t('Circle of fifths-idle')}</option>
 				<option value="always">{t('Circle of fifths-always')}</option>
 			</select>
-		</div>
+		</SettingsRow>
 	);
 }
 

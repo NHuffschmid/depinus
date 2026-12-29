@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Switch from 'react-switch';
 import { useTranslation } from 'react-i18next';
 import { useCookies } from 'react-cookie';
+import SettingsRow from './SettingsRow';
 
 const KeyLabelToggle: React.FC = () => {
     const { t } = useTranslation();
@@ -14,10 +15,7 @@ const KeyLabelToggle: React.FC = () => {
     };
 
     return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-            <label htmlFor="key-labels-toggle" style={{ cursor: 'pointer' }}>
-                {t('Key labels')}:
-            </label>
+        <SettingsRow label={t('Key labels')} htmlFor="key-labels-toggle">
             <Switch
                 checked={enabled}
                 onChange={handleChange}
@@ -29,7 +27,7 @@ const KeyLabelToggle: React.FC = () => {
                 width={44}
                 id="key-labels-toggle"
             />
-        </div>
+        </SettingsRow>
     );
 };
 
