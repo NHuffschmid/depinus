@@ -48,7 +48,8 @@ The shared application view includes the virtual piano keyboard, transport and
 dashboard controls, progress bar, and circle of fifths.
 
 With Negative Feedback enabled (Settings page) and a composition loaded, the
-dashboard's record button becomes a "!" button which starts the practice mode.
+dashboard's record button becomes an alarm bell button which starts the
+practice mode.
 While it runs, the dashboard shows whether the daemon is synchronized and only
 STOP is usable.
 

@@ -8,7 +8,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
-import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
+import NotificationImportantIcon from '@mui/icons-material/NotificationImportant';
 import useDepinusWebSocket, { DepinusInfoMessage } from '../custom-hooks/useDepinusWebsocket';
 import { usePlaylistContext } from './playlist/PlaylistContext';
 
@@ -115,7 +115,7 @@ const Dashboard: React.FC<DashboardProps> = () => {
                     : webSocket.sendRecordCommand()}
             >
                 {offerFeedback
-                    ? <PriorityHighIcon fontSize="inherit" />
+                    ? <NotificationImportantIcon fontSize="inherit" />
                     : <FiberManualRecordIcon fontSize="inherit" />}
             </button>
             <div
