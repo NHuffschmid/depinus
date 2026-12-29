@@ -4,6 +4,7 @@
 
 ### Features
 - Added Negative Feedback
+- Redesigned Settings page 
 
 ### Tech stuff
 - Relocated CircleOfFifths component to submodule
