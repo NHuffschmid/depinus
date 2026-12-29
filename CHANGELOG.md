@@ -1,9 +1,10 @@
 # CHANGELOG
 
-## [0.9.x] - Czerny-RC1
+## [0.9.x] - Czerny-RC2
 
 ### Features
 - Added Negative Feedback
+- Redesigned Settings page 
 
 ### Tech stuff
 - Relocated CircleOfFifths component to submodule

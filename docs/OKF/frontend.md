@@ -47,6 +47,17 @@ The main routes are:
 The shared application view includes the virtual piano keyboard, transport and
 dashboard controls, progress bar, and circle of fifths.
 
+The [`Settings`](../../www/client/src/Pages/Settings.tsx) page is split into
+the tabs Playback (tempo, transposition, dynamics), Practice (Negative
+Feedback), Appearance (colors, circle of fifths, key labels, language) and MIDI
+(ports). The active tab is taken from the `tab` query parameter (for example
+`/Settings?tab=practice`), otherwise from the `settingsTab` cookie. All panels
+stay mounted and inactive ones are only hidden, so each control keeps its state
+and Piano Daemon connection. Label/control pairs use
+[`SettingsRow`](../../www/client/src/components/SettingsRow.tsx).
+[`SettingsSlider`](../../www/client/src/components/SettingsSlider.tsx) has a
+touch-sized black-key thumb with the value in its upper part.
+
 With Negative Feedback enabled (Settings page) and a composition loaded, the
 dashboard's record button becomes an alarm bell button which starts the
 practice mode.

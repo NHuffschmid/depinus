@@ -42,13 +42,11 @@ const SettingsSlider: React.FC<SettingsSliderProps> = (props) => {
         <React.Fragment>
             <div style={{
                 display: 'grid',
-                gridTemplateRows: 'auto 3rem',
                 gridTemplateColumns: '4rem 1fr 4rem',
-                alignItems: 'center'
+                alignItems: 'center',
+                rowGap: '0.25rem'
             }}>
-                <div />
-                <div>{props.title}:</div>
-                <div />
+                <div style={{ gridColumn: '1 / -1', textAlign: 'left' }}>{props.title}:</div>
                 <div className='partiture'>{props.descriptionLeft}</div>
                 <div>
                     <ReactSlider

@@ -1,5 +1,6 @@
 # Configuration utilities
 
+import io
 import os
 import configparser
 
@@ -22,8 +23,11 @@ def read_config():
 def write_config(config):
     """Writes the given configparser.ConfigParser object to depinus.conf."""
     config_file = get_config_file_path()
+    buffer = io.StringIO()
+    config.write(buffer)
     with open(config_file, 'w') as f:
-        config.write(f)
+        # ConfigParser also appends a blank line after the last section
+        f.write(buffer.getvalue().rstrip('\n') + '\n')
 
 
 def persist_config_setting(section, key, value):

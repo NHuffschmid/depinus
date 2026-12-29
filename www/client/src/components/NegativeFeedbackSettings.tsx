@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useCookies } from 'react-cookie';
 import useDepinusWebSocket, { DepinusInfoMessage } from '../custom-hooks/useDepinusWebsocket';
 import SettingsSlider from './SettingsSlider';
+import SettingsRow from './SettingsRow';
 
 const NegativeFeedbackSettings: React.FC = () => {
     const { t } = useTranslation();
@@ -26,10 +27,7 @@ const NegativeFeedbackSettings: React.FC = () => {
 
     return (
         <React.Fragment>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-                <label htmlFor="negative-feedback-toggle" style={{ cursor: 'pointer' }}>
-                    {t('Negative Feedback')}:
-                </label>
+            <SettingsRow label={t('Negative Feedback')} htmlFor="negative-feedback-toggle">
                 <Switch
                     checked={enabled}
                     onChange={handleChange}
@@ -41,7 +39,7 @@ const NegativeFeedbackSettings: React.FC = () => {
                     width={44}
                     id="negative-feedback-toggle"
                 />
-            </div>
+            </SettingsRow>
             <SettingsSlider
                 title={t('Error tone volume')}
                 min={10}

@@ -136,24 +136,72 @@ html, body {
   border-radius: 100%;
 }
 
+.settingsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 2rem;
+}
+
+.settingsRow label {
+  cursor: pointer;
+}
+
+.settingsRow-control {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.settingsRow select {
+  min-width: 10rem;
+  max-width: 100%;
+}
+
 .settingsSlider {
-  height: 2rem;
+  height: 4.25rem;
 }
 
 .settingsSlider-track {
-  top: 0.5rem;
-  height: 1rem;
+  top: 1.625rem;
+  height: 0.75rem;
   background: #ddd;
+  border-radius: 0.375rem;
 }
 
+/* black piano key, large enough to be grabbed on touch displays */
 .settingsSlider-thumb {
-  cursor: pointer;
-  color: white;
-  top: 0.2rem;
-  background: #555;
-  width: 3rem;
-  height: 1.7rem;
-  border-radius: 100%;
+  cursor: grab;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 4rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 0.4rem;
+  color: #fffef8;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  background: linear-gradient(175deg, #1a1a1a 0%, #2d2d2d 70%, #111 100%);
+  border: 2px solid #000;
+  border-radius: 2px 2px 8px 8px;
+  box-shadow: 1px 3px 7px rgba(0, 0, 0, 0.4), inset 0 -0.5rem 0 rgba(255, 255, 255, 0.14);
+}
+
+.settingsSlider-thumb:active {
+  cursor: grabbing;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35), inset 0 -0.25rem 0 rgba(255, 255, 255, 0.14);
 }
 
 .menu {
