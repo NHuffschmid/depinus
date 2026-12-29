@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [0.9.x] - Czerny-RC1
+## [0.9.x] - Czerny-RC2
 
 ### Features
 - Added Negative Feedback
