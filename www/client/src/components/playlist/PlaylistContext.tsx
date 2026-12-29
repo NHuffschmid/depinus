@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import useDepinusWebSocket, { DepinusInfoMessage, RepeatMode } from '../../custom-hooks/useDepinusWebsocket';
 import { backendUrl } from '../../config';
 
@@ -51,6 +51,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     const [playingCompositionId, setPlayingCompositionId] = useState<number | null>(null);
     const [forwardable, _setForwardable] = useState<boolean>(false);
     const [backwardable, _setBackwardable] = useState<boolean>(false);
+    const isFeedbackActive = useRef<boolean>(false);
 
     function setState<T>(
         setState: React.Dispatch<React.SetStateAction<T>>,
@@ -89,6 +90,9 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     });
 
     const playTrack = (track: Track) => {
+        if (isFeedbackActive.current) {
+            return;
+        }
         setPlayingCompositionId(track.compositionId);
         const body: any = { compositionId: track.compositionId };
         fetch(backendUrl + '/play', {
@@ -247,6 +251,10 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
                     setPlayingCompositionId(message.playlist.compositionId);
                 }
             } else if (message.infoType === 'playState') {
+                if (message.isNegativeFeedbackActive !== undefined) {
+                    isFeedbackActive.current = message.isNegativeFeedbackActive;
+                }
+
                 if (!message.composition &&
                     !message.isStoppable &&
                     (message.isPlayable !== message.isPauseable)) {

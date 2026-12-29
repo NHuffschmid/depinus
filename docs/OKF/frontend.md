@@ -47,6 +47,12 @@ The main routes are:
 The shared application view includes the virtual piano keyboard, transport and
 dashboard controls, progress bar, and circle of fifths.
 
+With Negative Feedback enabled (Settings page) and a composition loaded, the
+dashboard's record button becomes an alarm bell button which starts the
+practice mode.
+While it runs, the dashboard shows whether the daemon is synchronized and only
+STOP is usable.
+
 ## Backend and Piano Daemon connections
 
 The REST base URL is read from `window._env_.VITE_BACKEND_URL`, with

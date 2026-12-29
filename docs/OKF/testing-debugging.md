@@ -103,8 +103,16 @@ This invokes the Swagger test runner. The controller tests are under
 launcher** configuration for running this command under the Node debugger.
 
 The root `npm test` command is only a placeholder and exits with an error; use
-the component-specific commands above. The repository currently does not
-define a Python test command or Python test files. Test Python changes with
+the component-specific commands above.
+
+Run the Python tests (standard library `unittest`, no MIDI device needed) from
+`python`, with the virtual environment active:
+
+```powershell
+python -m unittest discover -s tests
+```
+
+They cover the Negative Feedback logic only. Test other Python changes with
 focused manual flows and the relevant service integrations.
 
 ## Debug by component

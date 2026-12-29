@@ -14,6 +14,7 @@ from depinus.websocket_server import WebsocketServer
 from depinus.composition import Composition
 from depinus.piano_player import PianoPlayer
 from depinus.piano_recorder import PianoRecorder
+from depinus.negative_feedback import NegativeFeedback, clamp_volume
 from depinus.midi_interface_observer import MidiInterfaceObserver
 from depinus.config_utils import read_config, persist_config_setting
 from datetime import datetime
@@ -50,6 +51,11 @@ class PianoDaemon:
         self._piano_recorder.dynamics = int(settings.get('dynamics', 50))
         self._piano_recorder.tempo = float(settings.get('tempo', 1.0))
         self._piano_recorder.transposition = int(settings.get('transposition', 0))
+
+        self._negative_feedback = None  # active practice session
+        self._negative_feedback_synchronized = False
+        self._negative_feedback_enabled = settings.get('negative_feedback_enabled', 'False') == 'True'
+        self._negative_feedback_volume = clamp_volume(settings.get('negative_feedback_volume', 90))
 
         self._midi_interface_observer = MidiInterfaceObserver()
         self._midi_interface_observer.register(self._on_midi_interfaces_changed)
@@ -136,6 +142,11 @@ class PianoDaemon:
 
 
     async def _on_control_command(self, cmd):
+        if (self._negative_feedback is not None and
+                cmd.command in ('play', 'pause', 'record', 'gotoPlayTime', 'play_startup_jingle')):
+            logger.warning('%s command ignored while Negative Feedback is active' % cmd.command)
+            return
+
         if (cmd.command == 'play'):
             logger.info('play command received.')
             if self._piano_recorder.is_recording and self._piano_recorder.is_paused:
@@ -192,7 +203,9 @@ class PianoDaemon:
                 )
         elif (cmd.command == 'stop'):
             logger.info('stop command received.')
-            if self._piano_recorder.is_recording:
+            if self._negative_feedback is not None:
+                await self._stop_negative_feedback()
+            elif self._piano_recorder.is_recording:
                 # Stop recording and save
                 await self._piano_recorder.stop_recording()
                 await self._websocket_server.send_info_message(
@@ -258,6 +271,8 @@ class PianoDaemon:
             )
         elif (cmd.command == 'selectedMidiOutPort'):
             logger.info('selectedMidiOutPort command received: ' + cmd.value)
+            # the error tone has to be released on the port which plays it
+            await self._stop_negative_feedback()
             self._midi_out_ports_selected = cmd.value
             await self._piano_player.set_midi_out_port(cmd.value)
             persist_config_setting('Midi', 'midi_out_port', cmd.value)
@@ -273,6 +288,8 @@ class PianoDaemon:
             )
         elif (cmd.command == 'selectedMidiInPort'):
             logger.info('selectedMidiInPort command received: ' + cmd.value)
+            # keys held on the previous device would never be released
+            await self._stop_negative_feedback()
             self._midi_in_ports_selected = cmd.value
             await self._piano_recorder.set_midi_in_port(cmd.value)
             persist_config_setting('Midi', 'midi_in_port', cmd.value)
@@ -380,13 +397,97 @@ class PianoDaemon:
 
         elif (cmd.command == 'shutdown'):
             logger.info('shutdown command received.')
+            await self._stop_negative_feedback()
             await self._piano_player.stop()
             self._mainloop.set_result('Done')
         elif (cmd.command == 'play_startup_jingle'):
             logger.info('play_startup_jingle command received.')
             await self._piano_player.play_startup_jingle()
+        elif (cmd.command == 'negativeFeedback'):
+            logger.info('negativeFeedback command received.')
+            await self._start_negative_feedback()
+        elif (cmd.command == 'negativeFeedbackEnabled'):
+            logger.info('negativeFeedbackEnabled command received: ' + str(cmd.value))
+            self._negative_feedback_enabled = bool(cmd.value)
+            persist_config_setting('Settings', 'negative_feedback_enabled', str(bool(cmd.value)))
+            if not self._negative_feedback_enabled:
+                await self._stop_negative_feedback()
+            await self._websocket_server.send_info_message(
+                {
+                    'infoType': 'settings',
+                    'negativeFeedbackEnabled': self._negative_feedback_enabled
+                }
+            )
+        elif (cmd.command == 'negativeFeedbackVolume'):
+            logger.info('negativeFeedbackVolume command received: ' + str(cmd.value))
+            self._negative_feedback_volume = clamp_volume(cmd.value)
+            persist_config_setting('Settings', 'negative_feedback_volume', str(self._negative_feedback_volume))
+            await self._websocket_server.send_info_message(
+                {
+                    'infoType': 'settings',
+                    'negativeFeedbackVolume': self._negative_feedback_volume
+                }
+            )
         else:
             raise ValueError('Unsupported command: ' + cmd.command)
+
+
+    async def _start_negative_feedback(self):
+        composition = self._piano_player.current_composition
+        if (not self._negative_feedback_enabled or self._negative_feedback is not None
+                or composition is None or not self._midi_in_ports_selected
+                or self._piano_player.is_stoppable or self._piano_recorder.is_recording):
+            logger.warning('Negative Feedback cannot be started now')
+            return
+
+        try:
+            self._negative_feedback = NegativeFeedback(
+                composition.midi_data,
+                self._piano_player.play_midi_message,
+                lambda: self._piano_player.transposition,
+                lambda: self._negative_feedback_volume)
+        except Exception:
+            logger.exception('Failed to start Negative Feedback')
+            return
+
+        logger.info('Negative Feedback started with: %s' % composition.name)
+        self._negative_feedback_synchronized = False
+        await self._websocket_server.send_info_message(
+            {
+                'infoType': 'playState',
+                'isStoppable': True,
+                'isPlayable': False,
+                'isPauseable': False,
+                'isRecordable': False,
+                'isRecording': False,
+                'isNegativeFeedbackActive': True,
+                'isSynchronized': False
+            }
+        )
+
+
+    async def _stop_negative_feedback(self):
+        if self._negative_feedback is None:
+            return
+        logger.info('Negative Feedback stopped.')
+        try:
+            self._negative_feedback.stop()
+        except Exception:
+            logger.exception('Failed to silence the error tone')
+        self._negative_feedback = None
+        self._playlist = None
+        await self._websocket_server.send_info_message(
+            {
+                'infoType': 'playState',
+                'isStoppable': False,
+                'isPlayable': True,
+                'isPauseable': False,
+                'isRecordable': bool(self._midi_in_ports_available),
+                'isRecording': False,
+                'isNegativeFeedbackActive': False,
+                'isSynchronized': False
+            }
+        )
 
 
     async def _on_keyboard_command(self, cmd):
@@ -408,7 +509,9 @@ class PianoDaemon:
             'infoType': 'settings',
             'tempo': self._piano_player.tempo,
             'dynamics': self._piano_player.dynamics,
-            'transposition': self._piano_player.transposition
+            'transposition': self._piano_player.transposition,
+            'negativeFeedbackEnabled': self._negative_feedback_enabled,
+            'negativeFeedbackVolume': self._negative_feedback_volume
         }, websocket)
 
         # 2. Play state (with optional composition)
@@ -435,6 +538,12 @@ class PianoDaemon:
             play_state['isStoppable'] = False
             play_state['isPlayable'] = False
             play_state['isPauseable'] = False
+        play_state['isNegativeFeedbackActive'] = self._negative_feedback is not None
+        play_state['isSynchronized'] = self._negative_feedback_synchronized
+        if self._negative_feedback is not None:
+            play_state['isStoppable'] = True
+            play_state['isPlayable'] = False
+            play_state['isRecordable'] = False
         await self._websocket_server.send_info_message(play_state, websocket)
 
         # 3. MIDI ports
@@ -449,6 +558,8 @@ class PianoDaemon:
 
 
     async def _on_play_composition(self, name, compositionId, composer, duration, mididata, playlistId=None):
+        if self._negative_feedback is not None:
+            raise ValueError('Cannot play while Negative Feedback is active')
         logger.info('Going to play: %s...' % name)
         composition = Composition(name, composer, duration, bytes(mididata), composition_id=compositionId)
         await self._piano_player.play(composition)
@@ -500,7 +611,26 @@ class PianoDaemon:
 
     async def _on_live_midi_message(self, mido_message):
         '''Callback for live MIDI input messages - forwards to UI for keyboard visualization.'''
+        # judge the key before anything else to keep the error tone latency low
+        if self._negative_feedback is not None:
+            await self._process_negative_feedback(mido_message)
         await self._websocket_server.send_keyboard_message(mido_message)
+
+
+    async def _process_negative_feedback(self, mido_message):
+        try:
+            self._negative_feedback.handle(mido_message)
+            synchronized = self._negative_feedback.is_synchronized
+        except Exception:
+            # an exception would terminate the MIDI input monitor task
+            logger.exception('Negative Feedback failed')
+            await self._stop_negative_feedback()
+            return
+
+        if synchronized != self._negative_feedback_synchronized:
+            self._negative_feedback_synchronized = synchronized
+            await self._websocket_server.send_info_message(
+                {'infoType': 'playState', 'isSynchronized': synchronized})
 
 
     async def _on_recording_midi_message(self, midi_event_base64):
@@ -656,6 +786,7 @@ class PianoDaemon:
         inputs = midi_ports.get('inputs', [])
         self._midi_out_ports_available = outputs
         self._midi_in_ports_available = inputs
+        previous_ports = (self._midi_out_ports_selected, self._midi_in_ports_selected)
 
         midi_out_port_config = None
         config = read_config()
@@ -679,6 +810,9 @@ class PianoDaemon:
                 self._midi_in_ports_selected = inputs[-1]
         else:
             self._midi_in_ports_selected = None
+
+        if (self._midi_out_ports_selected, self._midi_in_ports_selected) != previous_ports:
+            await self._stop_negative_feedback()
 
         await self._websocket_server.send_info_message(
             {
