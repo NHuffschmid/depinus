@@ -265,7 +265,7 @@ When a client connects, the server sends three messages in order:
 | `transposition` | `number` | Set semitone offset |
 | `selectedMidiOutPort` | `string` | Select MIDI output port |
 | `selectedMidiInPort` | `string` | Select MIDI input port |
-| `gotoPlayTime` | `number` | Seek to position in seconds |
+| `gotoPlayTime` | `number` | Seek to position in seconds; a position at or behind the end finishes the playback |
 | `playlist` | `object` | Update or request playlist state (see below) |
 | `shutdown` | – | Shut down the piano daemon |
 | `play_startup_jingle` | – | Play the startup jingle |

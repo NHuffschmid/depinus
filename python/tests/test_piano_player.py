@@ -151,6 +151,21 @@ class PianoPlayerTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(self.sent_note_ons(), [64])
 
+    async def test_positioning_at_the_end_finishes_the_playback(self):
+        await self.player.play(composition(SCALE))  # 1.5 s
+        self.player.pause()
+        await asyncio.sleep(0.05)
+
+        await asyncio.wait_for(self.player.goto_play_time(1.5), 3)
+
+        self.assertFalse(self.player.is_stoppable)
+        self.ended.assert_awaited_once_with(False)
+
+        await self.player.play()
+        await self.finish()
+
+        self.assertEqual(self.sent_note_ons(), [60, 62, 64])
+
     async def test_startup_jingle_plays_without_reporting_an_end(self):
         with open(os.path.join(self.directory.name, 'startup_jingle.mid'), 'wb') as jingle:
             jingle.write(midi_bytes(SHORT))

@@ -347,6 +347,13 @@ class PianoDaemon:
             # find position in midi file
             await self._piano_player.goto_play_time(cmd.value)
 
+            if (not self._piano_player.is_stoppable):
+                # the end has been reached and reported already; repeating the state
+                # would make the frontend advance the playlist a second time
+                await self._websocket_server.send_info_message(
+                    {'infoType': 'playState', 'isWaiting': False})
+                return
+
             # update clients
             await self._websocket_server.send_info_message(
                 {

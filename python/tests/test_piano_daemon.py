@@ -165,6 +165,18 @@ class TransportTest(DaemonTestCase):
             'name': 'Title', 'compositionId': 7, 'composerName': 'Composer',
             'duration': 9, 'playTime': 5})
 
+    async def test_positioning_at_the_end_does_not_report_the_end_twice(self):
+        self.player.is_stoppable = True
+        self.player.current_composition = Composition('Title', 'Composer', 9, MIDI_DATA, 7)
+
+        async def reach_end(position):
+            self.player.is_stoppable = False
+        self.player.goto_play_time.side_effect = reach_end
+
+        await self.command('gotoPlayTime', 9)
+
+        self.assertEqual(self.infos()[-1], {'infoType': 'playState', 'isWaiting': False})
+
     async def test_playlist_updates_are_merged_and_mirrored(self):
         await self.command('playlist', {'id': 0})
         self.assertEqual(self.infos(), [])
