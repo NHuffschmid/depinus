@@ -4,11 +4,21 @@
 
 *(C) Norbert Huffschmid - 2026*
 
-DEPINUS is a software for playing and recording piano music on MIDI devices (e-pianos, keyboards, computers, etc.). It is ideal for self-learning, practice, or accompaniment. The program features a large, expandable archive of piano music. You can add your own MIDI files to build a personal music collection. Archives are easy to edit, export, and import, making music sharing between users simple and convenient.
+DEPINUS is software for playing and recording piano music on MIDI devices such as e-pianos, keyboards, and computers. It supports self-learning, practice, and accompaniment with an expandable music archive.
 
-In addition to MIDI files, Depinus also allows the import of audio files in MP3 format and other encodings. The audio file is converted into a MIDI file using AI (Spotify Basic Pitch).
+## Feature List
 
-Depinus can generate sheet music from MIDI files and displays it live during playback. [Midi2MusicXML](https://github.com/NHuffschmid/midi2musicxml)
+- Playback and recording with connected MIDI devices
+- Expandable archive for composers and compositions
+- Import and export of MIDI files and complete archives
+- Import of audio files such as MP3 and conversion to MIDI using AI
+- Playlists for organizing compositions
+- Playback controls including tempo, dynamics, transposition, seeking, pause, and stop
+- Live sheet music generation from MIDI files
+- Practice mode (Negative Feedback) that detects wrong notes while you play at any speed
+- Virtual piano keyboard and progress display
+- QR-code based local-network remote control
+- Headless mode for embedded devices
 
 ## Installation
 
