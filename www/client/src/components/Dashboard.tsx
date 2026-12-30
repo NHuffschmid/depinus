@@ -8,6 +8,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import NotificationImportantIcon from '@mui/icons-material/NotificationImportant';
 import useDepinusWebSocket, { DepinusInfoMessage } from '../custom-hooks/useDepinusWebsocket';
 import { usePlaylistContext } from './playlist/PlaylistContext';
 
@@ -25,7 +26,12 @@ const Dashboard: React.FC<DashboardProps> = () => {
     const [isRecordable, setIsRecordable] = useState(true);
     const [isRecording, setIsRecording] = useState(false);
     const [blink, setBlink] = useState(false);
+    const [feedbackEnabled, setFeedbackEnabled] = useState(false);
+    const [isFeedbackActive, setIsFeedbackActive] = useState(false);
+    const [isSynchronized, setIsSynchronized] = useState(false);
     const { forwardable, backwardable, previousTrack, nextTrack } = usePlaylistContext();
+    // while enabled, a loaded composition can be practiced instead of starting a recording
+    const offerFeedback = feedbackEnabled && composition !== '' && !isRecording;
 
     const webSocket = useDepinusWebSocket({
         name: 'Dashboard',
@@ -40,12 +46,16 @@ const Dashboard: React.FC<DashboardProps> = () => {
                 if (message.isPauseable !== undefined) setIsPauseable(message.isPauseable);
                 if (message.isRecordable !== undefined) setIsRecordable(message.isRecordable);
                 if (message.isRecording !== undefined) setIsRecording(message.isRecording);
+                if (message.isNegativeFeedbackActive !== undefined) setIsFeedbackActive(message.isNegativeFeedbackActive);
+                if (message.isSynchronized !== undefined) setIsSynchronized(message.isSynchronized);
                 if (message.recordingSaved) {
                     // Navigate to Archive view to show the saved recording
                     navigate('/Archive', { state: { selectComposer: 'Depinus' } });
                 }
             } else if (message.infoType === 'midiPorts') {
                 if (message.isRecordable !== undefined) setIsRecordable(message.isRecordable);
+            } else if (message.infoType === 'settings') {
+                if (message.negativeFeedbackEnabled !== undefined) setFeedbackEnabled(message.negativeFeedbackEnabled);
             }
         }
     });
@@ -81,6 +91,7 @@ const Dashboard: React.FC<DashboardProps> = () => {
             <button
                 className="mediaButton"
                 style={{ display: backwardable ? "inline-block" : "none" }}
+                disabled={isFeedbackActive}
                 onClick={previousTrack}
             >
                 <SkipPreviousIcon fontSize="inherit" />
@@ -94,13 +105,18 @@ const Dashboard: React.FC<DashboardProps> = () => {
             </button>
             <button
                 className="mediaButton"
-                disabled={!isRecordable}
+                aria-label={offerFeedback ? t('Negative Feedback') as string : t('Recording') as string}
+                disabled={!isRecordable || isFeedbackActive}
                 style={{
-                    color: isRecordable ? cookies.color : '#808080'
+                    color: isRecordable && !isFeedbackActive ? cookies.color : '#808080'
                 }}
-                onClick={() => webSocket.sendRecordCommand()}
+                onClick={() => offerFeedback
+                    ? webSocket.sendNegativeFeedbackCommand()
+                    : webSocket.sendRecordCommand()}
             >
-                <FiberManualRecordIcon fontSize="inherit" />
+                {offerFeedback
+                    ? <NotificationImportantIcon fontSize="inherit" />
+                    : <FiberManualRecordIcon fontSize="inherit" />}
             </button>
             <div
                 style={isRecording ? {
@@ -123,6 +139,13 @@ const Dashboard: React.FC<DashboardProps> = () => {
                     >
                         {t('Recording')}...
                     </h1>
+                ) : isFeedbackActive ? (
+                    <>
+                        <h1 style={{ fontSize: '0.8rem', margin: 0 }}>{t('Negative Feedback')}</h1>
+                        <h2 role="status" style={{ fontSize: '0.6rem', margin: 0, color: isSynchronized ? '#7CFC00' : '#ddd' }}>
+                            {isSynchronized ? t('Synchronized') : t('Searching position...')}
+                        </h2>
+                    </>
                 ) : (
                     <>
                         <h1 style={{ fontSize: '0.8rem', margin: 0 }}>&#8203;{composer}</h1>
@@ -140,6 +163,7 @@ const Dashboard: React.FC<DashboardProps> = () => {
             <button
                 className="mediaButton"
                 style={{ display: forwardable ? "inline-block" : "none" }}
+                disabled={isFeedbackActive}
                 onClick={nextTrack}
             >
                 <SkipNextIcon fontSize="inherit" />

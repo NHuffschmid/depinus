@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.9.8] - Czerny
+
+### Features
+- Added Negative Feedback
+- Redesigned Settings page 
+
+### Tech stuff
+- Relocated CircleOfFifths component to submodule
+- Added OKF documentation
+- Added Python tests
+
+
 ## [0.9.7] - Haydn
 
 ### Features

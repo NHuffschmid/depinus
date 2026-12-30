@@ -323,10 +323,14 @@ class PianoPlayer:
             logger.info('End of midifile reached.')
 
             self._play_time = 0
+            self._pausing = False
 
             if (self._current_composition != None): # happens in case of startup jingle
                 for callback in self._play_end_callbacks:
                     await callback(False)
+
+            # a requested position at or behind the end is never passed
+            self._positioning_pending = False
 
         except asyncio.CancelledError:
 

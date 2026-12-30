@@ -31,6 +31,8 @@ export interface PlayStateMessage {
 	isWaiting?: boolean;
 	wasCancelled?: boolean;
 	recordingSaved?: boolean;
+	isNegativeFeedbackActive?: boolean;
+	isSynchronized?: boolean;
 	composition?: CompositionInfo;
 }
 
@@ -39,6 +41,8 @@ export interface SettingsMessage {
 	tempo?: number;
 	dynamics?: number;
 	transposition?: number;
+	negativeFeedbackEnabled?: boolean;
+	negativeFeedbackVolume?: number;
 }
 
 export interface MidiPortsMessage {
@@ -111,6 +115,10 @@ export default function useDepinusWebSocket(options: DepinusWebsocketOptions) {
 		webSocket.sendJsonMessage({ commandType: 'control', command: 'record' });
 	};
 
+	const sendNegativeFeedbackCommand = () => {
+		webSocket.sendJsonMessage({ commandType: 'control', command: 'negativeFeedback' });
+	};
+
 	const sendSettingsCommand = (command: string, value: any) => {
 		webSocket.sendJsonMessage({ commandType: 'control', command: command, value: value });
 	};
@@ -168,6 +176,6 @@ export default function useDepinusWebSocket(options: DepinusWebsocketOptions) {
 	return {
 		sendKeyboardCommand, sendStopCommand,
 		sendPlayCommand, sendPauseCommand, sendRecordCommand, sendSettingsCommand, sendPlaylistCommand,
-		sendGotoPlayTimeCommand, sendRpcCall
+		sendGotoPlayTimeCommand, sendRpcCall, sendNegativeFeedbackCommand
 	};
 }
