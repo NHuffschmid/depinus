@@ -59,6 +59,20 @@
             "console": "integratedTerminal"
         },
         {
+            "name": "Python Test launcher",
+            "type": "debugpy",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/python",
+            "module": "unittest",
+            "args": [
+                "discover",
+                "-s",
+                "tests",
+                "-v"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
             "name": "Launch Chrome against Vite dev server",
             "type": "chrome",
             "request": "launch",

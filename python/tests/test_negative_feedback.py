@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import mido
 
 from depinus import negative_feedback
+from depinus.composition import Composition
 from depinus.negative_feedback import NegativeFeedback, error_tone_pitches
 from depinus.piano_daemon import PianoDaemon
 from depinus.websocket_server import ControlCommand
@@ -150,6 +151,66 @@ class NegativeFeedbackDaemonTest(unittest.IsolatedAsyncioTestCase):
             await self.command('negativeFeedbackVolume', value)
 
             self.assertEqual(self.daemon._negative_feedback_volume, expected)
+
+    def prepare_session(self):
+        self.daemon._negative_feedback_enabled = True
+        self.daemon._piano_player.configure_mock(
+            current_composition=Composition('Title', 'Composer', 5, midi_data(MELODY)),
+            is_stoppable=False, stop=AsyncMock(), play=AsyncMock())
+        self.daemon._piano_recorder.configure_mock(is_recording=False, start_recording=AsyncMock())
+
+    async def test_session_blocks_transport_until_stopped(self):
+        self.prepare_session()
+
+        await self.command('negativeFeedback', None)
+        await self.command('play', None)
+        await self.command('record', None)
+
+        self.daemon._piano_player.play.assert_not_awaited()
+        self.daemon._piano_recorder.start_recording.assert_not_awaited()
+
+        await self.command('stop', None)
+
+        self.assertIsNone(self.daemon._negative_feedback)
+        self.daemon._piano_player.stop.assert_not_awaited()
+        state = self.daemon._websocket_server.send_info_message.await_args.args[0]
+        self.assertFalse(state['isNegativeFeedbackActive'])
+
+    async def test_session_needs_to_be_enabled_and_an_idle_player(self):
+        for attribute, value in (('enabled', False), ('current_composition', None),
+                                 ('is_stoppable', True), ('is_recording', True), ('port', None)):
+            with self.subTest(attribute):
+                self.prepare_session()
+                self.daemon._midi_in_ports_selected = 'Piano'
+                if attribute == 'enabled':
+                    self.daemon._negative_feedback_enabled = value
+                elif attribute == 'port':
+                    self.daemon._midi_in_ports_selected = value
+                elif attribute == 'is_recording':
+                    self.daemon._piano_recorder.is_recording = value
+                else:
+                    setattr(self.daemon._piano_player, attribute, value)
+
+                await self.command('negativeFeedback', None)
+
+                self.assertIsNone(self.daemon._negative_feedback)
+
+    async def test_disabling_ends_the_session(self):
+        session = self.daemon._negative_feedback = Mock()
+
+        await self.command('negativeFeedbackEnabled', False)
+
+        session.stop.assert_called_once()
+        self.assertIsNone(self.daemon._negative_feedback)
+
+    async def test_a_failing_session_is_ended_without_raising(self):
+        self.daemon._websocket_server.send_keyboard_message = AsyncMock()
+        self.daemon._negative_feedback = Mock(handle=Mock(side_effect=RuntimeError('boom')))
+
+        with self.assertLogs('depinus', 'ERROR'):
+            await self.daemon._on_live_midi_message(mido.Message('note_on', note=60))
+
+        self.assertIsNone(self.daemon._negative_feedback)
 
 
 if __name__ == '__main__':

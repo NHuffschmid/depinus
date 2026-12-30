@@ -112,8 +112,16 @@ Run the Python tests (standard library `unittest`, no MIDI device needed) from
 python -m unittest discover -s tests
 ```
 
-They cover the Negative Feedback logic only. Test other Python changes with
-focused manual flows and the relevant service integrations.
+VS Code provides the **Python Test launcher** configuration for running this
+command under `debugpy`.
+
+The tests under `python/tests/` cover playback, recording, the WebSocket server,
+MIDI-port observation, daemon commands and RPC, recording upload, configuration,
+and Negative Feedback. MIDI ports and the backend are mocked; the WebSocket and
+USB-reset tests use local loopback connections. Test hardware behavior and
+service integration with focused manual flows. The tests log to the daemon's
+regular log file, so on Windows the `%APPDATA%\Depinus\logs` directory must
+exist.
 
 ## Debug by component
 
@@ -126,6 +134,7 @@ The existing VS Code launch configurations support:
 | `Backend launcher` | Standalone Node.js backend |
 | `Backend Test launcher` | Backend API tests |
 | `PianoDaemon launcher` | Python daemon using `debugpy` |
+| `Python Test launcher` | Python unit tests using `debugpy` |
 | `Windows DEV environment` | The frontend, backend, Piano Daemon, and Chrome together |
 
 Use the integrated terminal output to see startup errors and service logs.
