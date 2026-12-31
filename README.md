@@ -2,7 +2,7 @@
 
 **DE**tachable **PI**a**N**o **U**n**S**ilencer
 
-*(C) Norbert Huffschmid - 2026*
+*(C) Norbert Huffschmid - 2027*
 
 DEPINUS is software for playing and recording piano music on MIDI devices such as e-pianos, keyboards, and computers. It supports self-learning, practice, and accompaniment with an expandable music archive.
 
@@ -13,17 +13,17 @@ DEPINUS is software for playing and recording piano music on MIDI devices such a
 - Import and export of MIDI files and complete archives
 - Import of audio files such as MP3 and conversion to MIDI using AI
 - Playlists for organizing compositions
-- Playback controls including tempo, dynamics, transposition, seeking, pause, and stop
+- Playback controls including tempo, dynamics and transposition
 - Live sheet music generation from MIDI files
 - Practice mode (Negative Feedback) that detects wrong notes while you play at any speed
 - Virtual piano keyboard and progress display
-- Automatic Chord Detection and Circle of Fifths Display
+- Automatic Chord Detection and Circle of Fifths Display (aka Quintenzirkel)
 - QR-code based local-network remote control
 - Headless mode for embedded devices
 
 ## Installation
 
-Download the software package for your computer (Windows, Linux, Raspberry Pi) and unzip it to a folder of your choice. Connect your computer to your MIDI device, e.g., using a USB MIDI cable converter. (You can purchase this adapter for around $20 at any electronics store)
+Go to the [Releases](https://github.com/NHuffschmid/depinus/releases) page and download the latest software package for your computer (Windows, Linux, Raspberry Pi). Unzip it to a folder of your choice and connect your computer to your MIDI device, e.g., using a USB MIDI cable converter. (You can purchase this adapter for around $20 at any electronics store)
 
 ## Program Start
 
@@ -31,7 +31,7 @@ Download the software package for your computer (Windows, Linux, Raspberry Pi) a
 
 If you are running DEPINUS on a device with a graphical display, simply run the depinus file located in the extracted root folder.
 
-Once the startup procedure is complete, the DEPINUS GUI (Graphical User Interface) will be displayed. From this point on, you can control DEPINUS from any device with a browser on your local network (Remote Control). The URL will be shown on the ABOUT screen, along with a corresponding QR code.
+Once the startup procedure is complete, the DEPINUS GUI (Graphical User Interface) will be displayed. From this point on, you can control DEPINUS (optionally) from any device with a browser on your local network (Remote Control). The URL will be shown on the ABOUT screen, along with a corresponding QR code.
 
 ### Headless mode
 
