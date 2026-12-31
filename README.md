@@ -17,6 +17,7 @@ DEPINUS is software for playing and recording piano music on MIDI devices such a
 - Live sheet music generation from MIDI files
 - Practice mode (Negative Feedback) that detects wrong notes while you play at any speed
 - Virtual piano keyboard and progress display
+- Automatic Chord Detection and Circle of Fifths Display
 - QR-code based local-network remote control
 - Headless mode for embedded devices
 
