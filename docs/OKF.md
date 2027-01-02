@@ -51,6 +51,7 @@ Electron starts the daemon, backend, and frontend HTTP server.
 | [Electron and deployment](OKF/electron-deployment.md) | Desktop/headless startup, packaging, release builds, and runtime files |
 | [Release management](OKF/release-management.md) | Release branches, version and tag conventions, package publishing, and recent release history |
 | [Testing and debugging](OKF/testing-debugging.md) | Local setup, test commands, VS Code launch configurations, and diagnostics |
+| [TypeScript migration plan](typescript-migration-plan.md) | Planned replacement of the Python daemon and the Web Edition (not current behavior) |
 
 The detailed WebSocket contract is maintained separately in
 [`WEBSOCKET_INTERFACE.md`](../WEBSOCKET_INTERFACE.md). Build prerequisites and
