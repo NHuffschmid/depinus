@@ -77,6 +77,15 @@ development.
    Electron or browser APIs.
 5. **Tests first.** Each module's tests are ported before the module.
 
+### Hardware tests
+
+* Test on the Windows development computer through the real USB MIDI adapter.
+  loopMIDI and Pianoteq are not a real use case there.
+* Keep hardware tests short. Do not run long test series without agreement.
+* Announce audible tests and wait until the instrument is ready.
+* [`usb_test.py`](../prototypes/phase0/usb_test.py) is the short check from
+  phase 0.
+
 ## 4. Target structure
 
 ```text
@@ -112,8 +121,11 @@ Sizes are relative: S, M, L.
 
 ### Phase 0: Evaluation
 
+**Status:** done on Windows. The Linux tests are postponed; run them before
+Milestone 1. See the [results](phase0-results.md).
+
 Throwaway prototypes that answer whether the approach works. The thresholds
-are proposals and should be agreed before measuring.
+were used as proposed.
 
 | # | Question | Passes when |
 | --- | --- | --- |
@@ -133,9 +145,9 @@ real piano.
 The E7 prototype can be published as the first preview, using a self-made test
 file.
 
-E7 also decides where the browser engine runs. As far as known, Web MIDI is not
-available in Web Workers, which suggests running the engine on the main thread
-with a Worker as timer.
+E7 also decides where the browser engine runs. Web MIDI is not available in Web
+Workers (confirmed in Chrome), so the engine runs on the main thread with a
+Worker as timer.
 
 **Decision gate:** continue if E1 to E6 pass. If only E7 fails, continue with
 the Electron Edition and reconsider the Web Edition.
@@ -152,9 +164,16 @@ the Electron Edition and reconsider the Web Edition.
       all controllers on all 16 channels)
 - [ ] Generate reference results with `mido` and compare them in tests
 
-**Done when:** all archive files give matching results. Include the
-"Kaiserwalzer" file, which is listed in [`backlog.txt`](../backlog.txt) as
-crashing the duration calculation.
+**Starting point:**
+[`lib/midifile.js`](../prototypes/phase0/lib/midifile.js) reads all archive
+files like `mido` does. It cannot save files yet and has no `copy`.
+[`e5_compare.js`](../prototypes/phase0/e5_compare.js) shows the comparison, and
+[`lib/ports.js`](../prototypes/phase0/lib/ports.js) the port names.
+
+`midi-file` reports "note on with velocity 0" as note off. The reader has to
+restore it.
+
+**Done when:** all archive files give matching results.
 
 ### Phase 2: Port the engine
 
@@ -177,6 +196,8 @@ Known pitfalls:
 | The recorder polls the input every millisecond | React to input events and timestamp on arrival (intentional change) |
 | The player writes `composition.mid` to the home directory | Parse from memory (intentional change) |
 | The port filter uses `python-rtmidi` client names | Check which names `@julusian/midi` reports |
+| `mido` appends the port index on Windows | Report ports as `<name> <index>` |
+| Sending to an unplugged port throws | Catch the exception and stop playback |
 | `depinus.conf` is shared with Electron and edited by users | Keep keys and values such as `True`/`False`; test port names containing special characters |
 
 **Done when:** the ported tests pass and the engine runs standalone with the
@@ -185,6 +206,7 @@ existing frontend and backend.
 ### Phase 3: Integrate into Electron
 
 - [ ] Start the engine in an Electron `utilityProcess`, also in headless mode
+- [ ] Raise the priority of the engine process (see phase 0, E3)
 - [ ] Select the engine with a temporary switch, for example
       `DEPINUS_ENGINE=python|node`
 - [ ] Add `@julusian/midi` to the root dependencies and mark it `external` in
@@ -223,6 +245,8 @@ These steps change no behavior in the Electron Edition.
 
 - [ ] Web MIDI ports and look-ahead scheduling. Keep the look-ahead short,
       because Chrome cannot discard messages that are already scheduled
+- [ ] Use one `send()` per point in time, and play a nearly silent tone that
+      starts before the first note (see phase 0, E7)
 - [ ] Permission prompt and clear messages for unsupported browsers
 - [ ] Read-only archive shipped with the application
 - [ ] Playback, transport, tempo, dynamics, transposition, score display
@@ -248,7 +272,7 @@ browsers.
 | Timing worse than Python | Measure early; separate process | E3, phase 3 |
 | Prebuilt MIDI binary unusable on a target | Test on real devices first | E1 |
 | Subtle behavior differences | Ported tests, `mido` comparison, parallel operation | Phases 1 to 3 |
-| Browser throttles hidden tabs | Worker timer and look-ahead | E7, phase 6 |
+| Browser throttles hidden tabs | Worker timer, look-ahead and silent tone | E7, phase 6 |
 | Browser data gets deleted | Persistent storage and export | Phase 7 |
 | Two archive implementations drift apart | Shared schema and shared tests | Phases 5 and 7 |
 
@@ -262,4 +286,3 @@ browsers.
 2. **Scope of the Web Edition:** is a playback-only version (phase 6) worth
    releasing on its own?
 3. **Custom domain:** see hosting in section 1.
-4. **Thresholds** for E3 and E4.

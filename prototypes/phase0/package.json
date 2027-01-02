@@ -1,0 +1,9 @@
+{
+  "name": "depinus-phase0-prototypes",
+  "private": true,
+  "description": "Throwaway prototypes for phase 0 of docs/typescript-migration-plan.md",
+  "dependencies": {
+    "@julusian/midi": "^3.9.0",
+    "midi-file": "^1.2.4"
+  }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Depinus phase 0: Web MIDI timing</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; max-width: 40rem; }
+    button, select { font-size: 1rem; padding: .4rem .8rem; margin-right: .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Web MIDI timing test</h1>
+  <p>Plays a self-made test pattern. Switch to another tab while it plays and listen for gaps.</p>
+  <button id="connect">Connect MIDI</button>
+  <select id="port" disabled></select>
+  <select id="strategy">
+    <option value="lookahead-audio">Worker timer, look-ahead and silent tone</option>
+    <option value="lookahead">Worker timer with look-ahead</option>
+    <option value="timeout">Plain setTimeout</option>
+  </select>
+  <button id="play" disabled>Play</button>
+  <pre id="status"></pre>
+
+  <script>
+    const LOOKAHEAD_MS = 100;
+    const TICK_MS = 25;
+    const $ = id => document.getElementById(id);
+    const log = text => { $('status').textContent += text + '\n'; };
+    let access;
+
+    function workerFrom(source) {
+      return new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
+    }
+
+    function midiInWorkers() {
+      return new Promise(resolve => {
+        const worker = workerFrom('postMessage("requestMIDIAccess" in navigator)');
+        worker.onmessage = event => { resolve(event.data); worker.terminate(); };
+      });
+    }
+
+    async function connect() {
+      access = await navigator.requestMIDIAccess();
+      return [...access.outputs.values()].map(output => output.name);
+    }
+
+    // events: [[seconds, [status, data1, data2]], ...]
+    function play(events, portName, strategy) {
+      const output = [...access.outputs.values()].find(port => port.name.startsWith(portName));
+      // the silent tone needs a moment until Chrome treats the tab as audible
+      const start = performance.now() + (strategy === 'lookahead-audio' ? 1500 : 200);
+      const at = event => start + event[0] * 1000;
+      const stopSound = strategy === 'lookahead-audio' ? keepAudible() : () => {};
+
+      if (strategy === 'timeout') {
+        return new Promise(resolve => {
+          let index = 0;
+          const next = () => {
+            if (index === events.length) return resolve();
+            setTimeout(() => {
+              output.send(events[index++][1]);
+              next();
+            }, Math.max(0, at(events[index]) - performance.now()));
+          };
+          next();
+        });
+      }
+
+      return new Promise(resolve => {
+        const clock = workerFrom(`setInterval(() => postMessage(0), ${TICK_MS})`);
+        let index = 0;
+        clock.onmessage = () => {
+          while (index < events.length && at(events[index]) <= performance.now() + LOOKAHEAD_MS) {
+            // one send() per point in time: Chrome may reorder messages with equal timestamps
+            const time = events[index][0];
+            const data = [];
+            while (index < events.length && events[index][0] - time < 0.001) data.push(...events[index++][1]);
+            output.send(data, start + time * 1000);
+          }
+          if (index === events.length && performance.now() > at(events[index - 1]) + 200) {
+            clock.terminate();
+            stopSound();
+            resolve();
+          }
+        };
+      });
+    }
+
+    // A nearly silent tone: Chrome does not lower the priority of tabs which play audio
+    function keepAudible() {
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.frequency.value = 30;
+      gain.gain.value = 0.001;
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start();
+      return () => context.close();
+    }
+
+    // Self-made pattern: a rising and falling scale with a chord every eighth note
+    function pattern() {
+      const scale = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62];
+      const events = [];
+      for (let i = 0; i < 240; i++) {
+        const time = i * 0.125;
+        const notes = [scale[i % scale.length]];
+        if (i % 8 === 0) notes.push(48, 55);
+        for (const note of notes) {
+          events.push([time, [0x90, note, 60]], [time + 0.11, [0x80, note, 0]]);
+        }
+      }
+      return events.sort((a, b) => a[0] - b[0]);
+    }
+
+    $('connect').onclick = async () => {
+      if (!navigator.requestMIDIAccess) return log('This browser does not support Web MIDI.');
+      try {
+        const names = await connect();
+        $('port').replaceChildren(...names.map(name => new Option(name, name)));
+        $('port').disabled = false;
+        $('play').disabled = names.length === 0;
+        log(`${names.length} MIDI output(s). Web MIDI in workers: ${await midiInWorkers()}`);
+      } catch (error) {
+        log('MIDI access failed: ' + error.message);
+      }
+    };
+
+    $('play').onclick = async () => {
+      $('play').disabled = true;
+      log('Playing...');
+      await play(pattern(), $('port').value, $('strategy').value);
+      log('Done.');
+      $('play').disabled = false;
+    };
+  </script>
+</body>
+</html>
